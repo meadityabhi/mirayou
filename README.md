@@ -1,8 +1,8 @@
 <h1 align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/freefall-logo-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="assets/freefall-logo-light.png">
-    <img src="assets/freefall-logo-light.png" alt="MiraYou" width="320">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/mirayou-logo-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="assets/mirayou-logo-light.png">
+    <img src="assets/mirayou-logo-light.png" alt="MiraYou" width="320">
   </picture>
 </h1>
 
@@ -18,7 +18,7 @@
 <p align="center"><b>The #1 open-source alternative to OpenAI Skydive. Talk, it clicks.</b></p>
 
 <p align="center">
-  <img src="assets/freefall-hook-talk-small.gif" alt="MiraYou in motion: you say what you want, and the MiraYou companion flies to the right spot on screen and does it." width="420">
+  <img src="assets/mirayou-hook-talk-small.gif" alt="MiraYou in motion: you say what you want, and the MiraYou companion flies to the right spot on screen and does it." width="420">
 </p>
 
 MiraYou is a voice and screen agent for Mac, Windows and Linux (Windows and Linux in preview) that works with any model: OpenAI, Anthropic, Google Gemini, OpenRouter or a model running on your own machine. It streams your screen and your voice, starts acting while you are still talking, and hands quick judgments to a fast decision model so the big model only plans.
@@ -122,7 +122,7 @@ text provider and defaults for the others. To test just one model, use
 ## How it works
 
 <p align="center">
-  <img src="assets/freefall-feature-how-it-works.png" alt="How MiraYou works: the screen stream and voice feed a planner model that writes one command per line, a fast decision model answers quick questions, each line passes a safety gate and goes to the executor on your Mac, and fresh frames flow back. Esc twice stops everything; touching the mouse or keyboard pauses it.">
+  <img src="assets/mirayou-feature-how-it-works.png" alt="How MiraYou works: the screen stream and voice feed a planner model that writes one command per line, a fast decision model answers quick questions, each line passes a safety gate and goes to the executor on your Mac, and fresh frames flow back. Esc twice stops everything; touching the mouse or keyboard pauses it.">
 </p>
 
 ```mermaid
@@ -142,9 +142,9 @@ flowchart LR
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/freefall-readme-hero-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="assets/freefall-readme-hero-light.png">
-    <img src="assets/freefall-readme-hero-light.png" alt="Talk, it clicks. A spoken request, &quot;Find Jev in Directory&quot;, and the MiraYou cursor moving to the search field of a contacts app on a Mac.">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/mirayou-readme-hero-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="assets/mirayou-readme-hero-light.png">
+    <img src="assets/mirayou-readme-hero-light.png" alt="Talk, it clicks. A spoken request, &quot;Find Jev in Directory&quot;, and the MiraYou cursor moving to the search field of a contacts app on a Mac.">
   </picture>
 </p>
 
@@ -252,11 +252,11 @@ Live mode is a preview. Results with real models are still being measured, and t
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/freefall-app-popover-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="assets/freefall-app-popover-light.png">
-    <img src="assets/freefall-app-popover-light.png" alt="The MiraYou menu-bar popover: a field to ask MiraYou to do something with a Control-Space hint, the Dry-run, Background and Drive mode switch, and a running task, Search for Jev, with its finished steps, a Press Search step waiting 3 seconds, and a Stop button." width="360">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/mirayou-app-popover-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="assets/mirayou-app-popover-light.png">
+    <img src="assets/mirayou-app-popover-light.png" alt="The MiraYou menu-bar popover: a field to ask MiraYou to do something with a Control-Space hint, the Dry-run, Background and Drive mode switch, and a running task, Search for Jev, with its finished steps, a Press Search step waiting 3 seconds, and a Stop button." width="360">
   </picture>
-  <img src="assets/freefall-app-onboarding-light.png" alt="MiraYou onboarding, step 4 of 6: Pick a model, with a provider menu, the model name, a field to paste the key into the Keychain, and a link to use the Demo model instead." width="440">
+  <img src="assets/mirayou-app-onboarding-light.png" alt="MiraYou onboarding, step 4 of 6: Pick a model, with a provider menu, the model name, a field to paste the key into the Keychain, and a link to use the Demo model instead." width="440">
 </p>
 
 MiraYou for Mac is a menu-bar app in `app/` (Swift, macOS 14 or later). It captures the screen, streams it with your voice to the MiraYou brain, and runs the brain's commands. Build it with the Command Line Tools; Xcode is not needed.
@@ -302,7 +302,7 @@ If screen capture cannot start, the overlay says why. Check Screen Recording for
 **Four modes.** Pick one in the popover.
 
 <p align="center">
-  <img src="assets/freefall-feature-modes.png" alt="Three modes. Dry-run shows what it would do and clicks nothing. Background works inside the target app and your pointer never moves. Drive uses your real mouse and keyboard, and you move to take over. Esc twice stops everything.">
+  <img src="assets/mirayou-feature-modes.png" alt="Three modes. Dry-run shows what it would do and clicks nothing. Background works inside the target app and your pointer never moves. Drive uses your real mouse and keyboard, and you move to take over. Esc twice stops everything.">
 </p>
 
 | Mode | What it does | Your pointer | When you touch the mouse or keyboard |
@@ -317,13 +317,13 @@ In Drive and Dry-run, moving the mouse or typing can interrupt a request while t
 In every mode, **Esc twice** within one second stops everything. Actions that need your confirmation show a countdown pill with Cancel and Now:
 
 <p align="center">
-  <img src="assets/freefall-app-confirm-light.png" alt="A confirmation pill over a Directory window: Press Search in 30 seconds, with Cancel and Now buttons, while the paused MiraYou companion waits on the Search button." width="600">
+  <img src="assets/mirayou-app-confirm-light.png" alt="A confirmation pill over a Directory window: Press Search in 30 seconds, with Cancel and Now buttons, while the paused MiraYou companion waits on the Search button." width="600">
 </p>
 
 The companion shows what MiraYou is doing at a glance:
 
 <p align="center">
-  <img src="assets/freefall-app-states-dark.png" alt="The MiraYou companion in seven states: Idle follows your cursor, Listening shows rings that follow your voice, Thinking shimmers, Working flies and leaves a trail, Paused is amber and still, Error shakes once with a plain message, Done has landed and verified.">
+  <img src="assets/mirayou-app-states-dark.png" alt="The MiraYou companion in seven states: Idle follows your cursor, Listening shows rings that follow your voice, Thinking shimmers, Working flies and leaves a trail, Paused is amber and still, Error shakes once with a plain message, Done has landed and verified.">
 </p>
 
 In Background mode, MiraYou checks that Cmd+A selected the entire text field before replacing its contents.
@@ -449,7 +449,7 @@ Measured from the end of speech to feedback, the first action and the first answ
 ## MiraYou compared
 
 <p align="center">
-  <img src="assets/freefall-feature-compare.png" alt="MiraYou compared with the two products in the table below on open source, models, platforms and price. MiraYou: MIT, any model, macOS, free apart from your model usage.">
+  <img src="assets/mirayou-feature-compare.png" alt="MiraYou compared with the two products in the table below on open source, models, platforms and price. MiraYou: MIT, any model, Mac, Windows and Linux, free apart from your model usage.">
 </p>
 
 | | MiraYou | OpenAI Skydive | HeyClicky |

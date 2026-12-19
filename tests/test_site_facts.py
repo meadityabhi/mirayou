@@ -55,17 +55,10 @@ def test_no_page_repeats_pre_release_platform_facts():
 
 
 def comparison_page(rel):
-    """A comparison page by its slug.
-
-    The renamed `mirayou-vs-*` folders are the wave-2 SEO move; until the pages and their
-    slugs are renamed, the same file lives under the old `freefall-vs-*` one.
-    """
+    """A comparison page by its slug."""
     path = SITE / rel
-    if path.is_file():
-        return path
-    legacy = SITE / rel.replace("mirayou-vs-", "freefall-vs-")
-    assert legacy.is_file(), rel
-    return legacy
+    assert path.is_file(), rel
+    return path
 
 
 def test_comparison_pages_answer_first_with_all_three_platforms():

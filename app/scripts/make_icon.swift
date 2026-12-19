@@ -141,7 +141,7 @@ func drawIcon(size px: Int) -> NSBitmapImageRep {
         options: []
     )
 
-    // Signature tilted specular highlight pill (matching assets/freefall-logo-light.png).
+    // Signature tilted specular highlight pill (matching assets/mirayou-logo-light.png).
     ctx.saveGState()
     let specCenter = pt(13.6, 13.8)
     ctx.translateBy(x: specCenter.x, y: specCenter.y)
