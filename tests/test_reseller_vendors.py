@@ -12,6 +12,8 @@ answers it, so no key or frame leaves this computer.
 
 import asyncio
 import json
+import re
+from pathlib import Path
 
 import httpx
 import pytest
@@ -172,3 +174,17 @@ def test_the_brain_and_the_app_default_to_the_same_model():
         assert cli.DEFAULT_PING_MODELS[vendor] == f"{vendor}:{model}"
         assert cli.KEY_ENV_FOR[vendor] == env
         assert cli.APP_PROVIDERS[VENDOR_NAMES[vendor].lower()] == vendor
+
+
+def test_the_app_checks_keys_where_the_brain_sends_them():
+    """KeyCheck.swift repeats the brain's base URLs because Swift cannot read
+    Python. If one moves alone the app proves a key at one host and the brain
+    then sends it to another, so a saved key would be checked in the wrong place.
+    """
+    text = (Path(__file__).resolve().parents[1] / "app/Sources/FreefallCore/KeyCheck.swift").read_text()
+    checked = dict(re.findall(r'Route\(vendor: "([a-z-]+)", base: "([^"]+)"', text))
+    for vendor, base in sorted(checked.items()):
+        brain = DEFAULT_BASE_URLS[vendor]
+        assert base == brain, f"the app checks {vendor} at {base}, the brain sends to {brain}"
+    for vendor, _, _, url in RESELLERS:
+        assert checked.get(vendor) == url, f"{vendor} is not checked at the brain's address"

@@ -215,7 +215,7 @@ class ProviderGrounder:
     async def locate(self, target: str, frame: Frame) -> tuple[int, int] | None:
         from ..commands import GRID, NORM1000, coordinate_space, grid_to_frame
 
-        grid = coordinate_space(self.provider) == NORM1000  # e.g. Gemini models point on a 0-1000 grid
+        grid = coordinate_space(self.provider) == NORM1000  # Gemini and any deepseek/glm id point on a 0-1000 grid
         units = (
             f"on a 0-{GRID} grid (0 0 top-left, {GRID} {GRID} bottom-right)"
             if grid
