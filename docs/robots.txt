@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
 
+# TODO(mirayou-host): the repository and website URLs in this file still point at the upstream host (walidboulanouar / freefall.run); the fork's own download and Pages host is not confirmed yet. Do not invent one - see .scratch/REBRAND-CONTRACT.md.
 Sitemap: https://walidboulanouar.github.io/freefall/sitemap.xml

@@ -160,12 +160,18 @@ pub fn brain_recipient(brain_url: &str) -> Option<String> {
     (!host.is_empty() && !is_loopback(host)).then(|| format!("the brain at {host}"))
 }
 
-/// `FREEFALL_<VENDOR>_BASE_URL` from this environment: what a brain
+/// `MIRAYOU_<VENDOR>_BASE_URL` from this environment: what a brain
 /// started from the same shell reads first. No vendor is hardcoded here, so a
 /// vendor added to the brain (`kourier`, `bharatcode`, `neonode`) already has
 /// its variable; only `self_hosted` vendors are ever asked for one.
 pub fn env_base_url(vendor: &str) -> Option<String> {
-    std::env::var(env_var_name(vendor)).ok().filter(|v| !v.is_empty())
+    let name = env_var_name(vendor);
+    // The new prefix first, then the name the same variable had before the
+    // rename: only names are translated, never a value into any output.
+    std::env::var(&name)
+        .or_else(|_| std::env::var(name.replacen("MIRAYOU_", "FREEFALL_", 1)))
+        .ok()
+        .filter(|v| !v.is_empty())
 }
 
 /// The name `env_base_url` reads for `vendor`, spelled as the brain spells it
@@ -174,7 +180,7 @@ fn env_var_name(vendor: &str) -> String {
     // Short lines: the public export renames the prefix, and rustfmt must lay
     // this out the same before and after.
     let upper = vendor.to_ascii_uppercase().replace('-', "_");
-    format!("FREEFALL_{upper}_BASE_URL")
+    format!("MIRAYOU_{upper}_BASE_URL")
 }
 
 /// Who receives what: each hosted service with the brain's jobs that send
@@ -246,7 +252,7 @@ mod tests {
     fn created(provider: &str, decider: &str, stt: &str, voice_local: bool) -> SessionCreated {
         SessionCreated {
             session: "s".into(),
-            brain: "freefall/0.2".into(),
+            brain: "mirayou/0.2".into(),
             provider: Some(provider.into()),
             decider: Some(decider.into()),
             stt: Some(stt.into()),
@@ -442,10 +448,10 @@ mod tests {
         // The brain's spelling: upper case, hyphens as underscores. Nothing is
         // hardcoded per vendor, so a vendor the brain adds resolves here too.
         for (vendor, name) in [
-            ("kourier", "FREEFALL_KOURIER_BASE_URL"),
-            ("bharatcode", "FREEFALL_BHARATCODE_BASE_URL"),
-            ("neonode", "FREEFALL_NEONODE_BASE_URL"),
-            ("openai-compatible", "FREEFALL_OPENAI_COMPATIBLE_BASE_URL"),
+            ("kourier", "MIRAYOU_KOURIER_BASE_URL"),
+            ("bharatcode", "MIRAYOU_BHARATCODE_BASE_URL"),
+            ("neonode", "MIRAYOU_NEONODE_BASE_URL"),
+            ("openai-compatible", "MIRAYOU_OPENAI_COMPATIBLE_BASE_URL"),
         ] {
             assert_eq!(env_var_name(vendor), name);
         }

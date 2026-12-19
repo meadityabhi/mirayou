@@ -8,6 +8,7 @@ and Linux: help wanted) on the public repo. Fix the cause, then delete the line.
 
 from __future__ import annotations
 
+import os
 import sys
 
 import pytest
@@ -80,32 +81,44 @@ GATE_TESTS = ("tests/test_gate_", "tests/test_hold_", "tests/test_safety_tasks_c
 
 
 @pytest.fixture(autouse=True)
+def _the_environment_does_not_leak_between_tests():
+    """`cli.main()` twins every FREEFALL_X into MIRAYOU_X in this process, because the
+    brain's child processes must see one spelling. `monkeypatch` undoes the name a test
+    set, never the twin the CLI added, so one test's variable answered the next one
+    (a `FREEFALL_RING_SIZE=-1` case failed the following `frames_per_turn` test)."""
+    saved = os.environ.copy()
+    yield
+    os.environ.clear()
+    os.environ.update(saved)
+
+
+@pytest.fixture(autouse=True)
 def _no_real_speech_models(tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch):
     """Push to talk falls back to a speech model downloaded on this computer:
     tests never see the real models folder, or a developer's downloaded model
     would answer where the test expects an error. Tests that need one set
-    FREEFALL_MODELS_DIR themselves."""
-    monkeypatch.setenv("FREEFALL_MODELS_DIR", str(tmp_path_factory.mktemp("speech-models")))
+    MIRAYOU_MODELS_DIR themselves."""
+    monkeypatch.setenv("MIRAYOU_MODELS_DIR", str(tmp_path_factory.mktemp("speech-models")))
 
 
 @pytest.fixture(autouse=True)
 def _acting_lock_per_test(tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch):
     """A live brain takes the acting lock (safety/acting.py): each test gets
     its own, never the one in the real home folder."""
-    from freefall.safety import acting
+    from mirayou.safety import acting
 
     path = tmp_path_factory.mktemp("acting") / acting.FILE_NAME
     monkeypatch.setattr(acting, "lock_path", lambda: path)
 
 
 @pytest.fixture(autouse=True)
-def _no_installed_freefall_app(tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch):
-    """`freefall doctor` looks for Freefall.app and its readiness.json: each test
+def _no_installed_mirayou_app(tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch):
+    """`mirayou doctor` looks for MiraYou.app and its readiness.json: each test
     sees an empty home and no /Applications copy, never this computer's."""
-    from freefall import app_status
+    from mirayou import app_status
 
     home = tmp_path_factory.mktemp("app-home")
-    monkeypatch.setattr(app_status, "APP_PLACES", (home / "Applications/Freefall.app",))
+    monkeypatch.setattr(app_status, "APP_PLACES", (home / "Applications/MiraYou.app",))
     real_check = app_status.check
     monkeypatch.setattr(app_status, "check", lambda home_=None, now=None: real_check(home_ or home, now))
 
@@ -114,8 +127,8 @@ def _no_installed_freefall_app(tmp_path_factory: pytest.TempPathFactory, monkeyp
 def _tests_do_not_depend_on_the_host(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch):
     import brain_host
 
-    from freefall.safety import gate
-    from freefall.safety.gate import SafetyGate
+    from mirayou.safety import gate
+    from mirayou.safety.gate import SafetyGate
 
     gate_test = request.node.nodeid.replace("\\", "/").startswith(GATE_TESTS)
     if gate_test:

@@ -7,14 +7,14 @@ from types import SimpleNamespace
 import pytest
 from PIL import Image
 
-from freefall import cli, providers
-from freefall.act import backend
-from freefall.act.quartz import DryRunBackend
-from freefall.capture import backends, displays
-from freefall.config import Config
-from freefall.providers.fake import FakeProvider
-from freefall.telemetry import read_run
-from freefall.types import DisplayGeometry
+from mirayou import cli, providers
+from mirayou.act import backend
+from mirayou.act.quartz import DryRunBackend
+from mirayou.capture import backends, displays
+from mirayou.config import Config
+from mirayou.providers.fake import FakeProvider
+from mirayou.telemetry import read_run
+from mirayou.types import DisplayGeometry
 
 
 @pytest.mark.parametrize("when", ["startup", "between turns", "during turn"])

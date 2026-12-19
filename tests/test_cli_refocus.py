@@ -13,13 +13,13 @@ import subprocess
 
 import pytest
 
-from freefall.act import focus
-from freefall.act.focus import MacFrontApp, bring_to_front, make_front_app
-from freefall.brain import loop
-from freefall.brain.loop import TARGET_NOT_IN_FRONT, sends_keys
-from freefall.commands import parse_line
-from freefall.decide.fake import FakeDecider
-from freefall.elements import parse_table
+from mirayou.act import focus
+from mirayou.act.focus import MacFrontApp, bring_to_front, make_front_app
+from mirayou.brain import loop
+from mirayou.brain.loop import TARGET_NOT_IN_FRONT, sends_keys
+from mirayou.commands import parse_line
+from mirayou.decide.fake import FakeDecider
+from mirayou.elements import parse_table
 
 from brain_host import as_brain_host
 from test_elements import FIELD, payload

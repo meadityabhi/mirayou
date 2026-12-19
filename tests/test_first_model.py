@@ -10,13 +10,13 @@ from pathlib import Path
 
 import pytest
 
-from freefall import cli, first_model
-from freefall.config import DEFAULT_KEY_ENVS, Config, load_config
+from mirayou import cli, first_model
+from mirayou.config import DEFAULT_KEY_ENVS, Config, load_config
 
 ROOT = Path(__file__).resolve().parents[1]
-MODEL_CHOICE = ROOT / "app/Sources/FreefallCore/ModelChoice.swift"
-BRAIN_LAUNCH = ROOT / "app/Sources/FreefallCore/BrainLaunch.swift"
-PICKS = json.loads((ROOT / "src/freefall/model_picks.json").read_text())
+MODEL_CHOICE = ROOT / "app/Sources/MiraYouCore/ModelChoice.swift"
+BRAIN_LAUNCH = ROOT / "app/Sources/MiraYouCore/BrainLaunch.swift"
+PICKS = json.loads((ROOT / "src/mirayou/model_picks.json").read_text())
 
 
 def never() -> bool:
@@ -99,7 +99,7 @@ def test_the_app_uses_the_same_static_defaults_and_hints():
 
 def test_the_app_bundle_carries_the_picks_file():
     bundle = (ROOT / "app/scripts/bundle.sh").read_text()
-    assert "../src/freefall/model_picks.json" in bundle
+    assert "../src/mirayou/model_picks.json" in bundle
 
 
 @pytest.fixture
@@ -115,7 +115,7 @@ def no_keys(monkeypatch):
     # Derived from the brain's own table: a key added to DEFAULT_KEY_ENVS is
     # cleared here too, so a real credential in the shell cannot pick a company.
     names = [n for envs in DEFAULT_KEY_ENVS.values() for n in envs]
-    for name in names + ["FREEFALL_PROVIDER"]:
+    for name in names + ["MIRAYOU_PROVIDER"]:
         monkeypatch.delenv(name, raising=False)
 
 
@@ -124,7 +124,7 @@ def test_a_brain_started_without_a_provider_never_picks_a_company(no_keys, empty
     step yet: an OpenAI key, a ChatGPT sign-in or a pulled Ollama model must
     not move the brain to that company. It stays on the default and says the
     default's key is missing."""
-    from freefall import accounts, server
+    from mirayou import accounts, server
 
     monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
     monkeypatch.setattr(accounts, "check", lambda cli_: accounts.SIGNED_IN)

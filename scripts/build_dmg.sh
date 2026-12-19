@@ -1,5 +1,5 @@
 #!/bin/sh
-# Build dist/Freefall.dmg: Freefall.app with its brain inside, for a Mac with
+# Build dist/MiraYou-macOS.dmg: MiraYou.app with its brain inside, for a Mac with
 # no Command Line Tools, no Python and no clone (macOS 14+, Apple silicon).
 #
 #   scripts/build_dmg.sh             build, sign, and notarize when credentials are set
@@ -8,26 +8,27 @@
 # The build machine needs what `make app` needs (Command Line Tools with
 # Swift 6, Python 3.11+ to run the helper) plus network for the pinned runtime
 # and the pinned wheels. Signing and notarization are driven by environment
-# variables (names only below, values never printed):
+# variables (names only below, values never printed; the old FREEFALL_* names
+# are still read as a fallback):
 #
-#   FREEFALL_SIGN_ID          "Developer ID Application: Name (TEAMID)", in the login keychain
-#   FREEFALL_NOTARY_PROFILE   notarytool keychain profile (xcrun notarytool store-credentials NAME)
-#     or FREEFALL_NOTARY_KEY + FREEFALL_NOTARY_KEY_ID + FREEFALL_NOTARY_ISSUER (App Store Connect API key)
+#   MIRAYOU_SIGN_ID          "Developer ID Application: Name (TEAMID)", in the login keychain
+#   MIRAYOU_NOTARY_PROFILE   notarytool keychain profile (xcrun notarytool store-credentials NAME)
+#     or MIRAYOU_NOTARY_KEY + MIRAYOU_NOTARY_KEY_ID + MIRAYOU_NOTARY_ISSUER (App Store Connect API key)
 #
-# Without FREEFALL_SIGN_ID the app and DMG are ad-hoc signed and notarization is
-# skipped (said clearly at the end). With FREEFALL_SIGN_ID and only part of the
-# notary key set, the build stops. Output: dist/Freefall.dmg, dist/SHA256SUMS.
-# Intermediate files: build/dmg/ (FREEFALL_DMG_WORK to move it).
+# Without MIRAYOU_SIGN_ID the app and DMG are ad-hoc signed and notarization is
+# skipped (said clearly at the end). With MIRAYOU_SIGN_ID and only part of the
+# notary key set, the build stops. Output: dist/MiraYou-macOS.dmg, dist/SHA256SUMS.
+# Intermediate files: build/dmg/ (MIRAYOU_DMG_WORK to move it).
 set -eu
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-WORK="${FREEFALL_DMG_WORK:-$ROOT/build/dmg}"
-DIST="${FREEFALL_DMG_DIST:-$ROOT/dist}"
-DMG="$DIST/Freefall.dmg"
+WORK="${MIRAYOU_DMG_WORK:-${FREEFALL_DMG_WORK:-$ROOT/build/dmg}}"
+DIST="${MIRAYOU_DMG_DIST:-${FREEFALL_DMG_DIST:-$ROOT/dist}}"
+DMG="$DIST/MiraYou-macOS.dmg"
 CHECK=0
 for arg in "$@"; do
   case "$arg" in
     --check) CHECK=1 ;;
-    -h|--help) sed -n '2,20p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,21p' "$0"; exit 0 ;;
     *) echo "unknown option: $arg (see --help)"; exit 2 ;;
   esac
 done
@@ -60,18 +61,22 @@ step "Release plan: $MODE ($WHY)"
 [ "$MODE" != error ] || fail "$WHY"
 
 # ---------------------------------------------------------------- app
-step "Freefall.app (release build)"
-# Never a local identity in a DMG for other Macs: ad hoc, or FREEFALL_SIGN_ID.
-FREEFALL_CONFIG=release FREEFALL_SIGNING=adhoc FREEFALL_LOCAL_SIGN=0 "$ROOT/app/scripts/bundle.sh"
+step "MiraYou.app (release build)"
+# Never a local identity in a DMG for other Macs: ad hoc, or MIRAYOU_SIGN_ID.
+# Dual-set: bundle.sh (app/scripts) is renamed to the MIRAYOU_* names in the
+# same wave; the FREEFALL_* names keep the pre-rename script working (rule 3).
+MIRAYOU_CONFIG=release FREEFALL_CONFIG=release \
+MIRAYOU_SIGNING=adhoc FREEFALL_SIGNING=adhoc \
+MIRAYOU_LOCAL_SIGN=0 FREEFALL_LOCAL_SIGN=0 "$ROOT/app/scripts/bundle.sh"
 mkdir -p "$WORK" "$DIST"
 STAGE="$WORK/stage"
 rm -rf "$STAGE"
 mkdir -p "$STAGE"
-ditto "$ROOT/app/build/Freefall.app" "$STAGE/Freefall.app"
-APP="$STAGE/Freefall.app"
+ditto "$ROOT/app/build/MiraYou.app" "$STAGE/MiraYou.app"
+APP="$STAGE/MiraYou.app"
 # Debug symbols carry this machine's build paths (object files, home folder):
 # strip them before signing. check_dmg.sh greps the result for the build root.
-strip -S "$APP/Contents/MacOS/Freefall"
+strip -S "$APP/Contents/MacOS/MiraYou"
 
 # ---------------------------------------------------------------- brain
 step "Bundled brain (pinned runtime and dependencies)"
@@ -96,7 +101,7 @@ notarize() (  # file
 
 if [ "$MODE" = notarize ]; then
   step "Notarize and staple the app"
-  ZIP="$WORK/Freefall-notarize.zip"
+  ZIP="$WORK/MiraYou-notarize.zip"
   rm -f "$ZIP"
   ditto -c -k --keepParent "$APP" "$ZIP"
   notarize "$ZIP"
@@ -105,13 +110,13 @@ if [ "$MODE" = notarize ]; then
 fi
 
 # ---------------------------------------------------------------- dmg
-step "Freefall.dmg"
+step "MiraYou-macOS.dmg"
 ROOTDIR="$WORK/dmgroot"
 rm -rf "$ROOTDIR" "$DMG"
 mkdir -p "$ROOTDIR"
-ditto "$APP" "$ROOTDIR/Freefall.app"
+ditto "$APP" "$ROOTDIR/MiraYou.app"
 ln -s /Applications "$ROOTDIR/Applications"
-hdiutil create -quiet -volname Freefall -srcfolder "$ROOTDIR" -fs APFS -format ULMO -ov "$DMG"
+hdiutil create -quiet -volname MiraYou -srcfolder "$ROOTDIR" -fs APFS -format ULMO -ov "$DMG"
 rm -rf "$ROOTDIR"
 if [ -n "$IDENTITY" ]; then
   codesign --force --timestamp --sign "$IDENTITY" "$DMG"
@@ -124,7 +129,7 @@ if [ "$MODE" = notarize ]; then
   spctl --assess --type open --context context:primary-signature --verbose "$DMG"
 fi
 hdiutil verify -quiet "$DMG"
-( cd "$DIST" && shasum -a 256 Freefall.dmg > SHA256SUMS )
+( cd "$DIST" && shasum -a 256 MiraYou-macOS.dmg > SHA256SUMS )
 
 # ---------------------------------------------------------------- done
 END=$(date +%s)

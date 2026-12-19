@@ -18,15 +18,15 @@ from pathlib import Path
 import httpx
 import pytest
 
-from freefall import cli, first_model
-from freefall.commands import NORM1000, PIXELS, Command, coordinate_space, model_space, parse_all
-from freefall.config import DEFAULT_BASE_URLS, DEFAULT_KEY_ENVS, ROUTING_VENDORS, Config
-from freefall.providers import VENDORS, _http, get_provider
-from freefall.providers.base import Message
-from freefall.providers.deepseek import DeepSeekProvider
-from freefall.providers.openai_compatible import OpenAICompatibleProvider
-from freefall.server.dispatch import MissingKey, VENDOR_NAMES
-from freefall.types import Frame
+from mirayou import cli, first_model
+from mirayou.commands import NORM1000, PIXELS, Command, coordinate_space, model_space, parse_all
+from mirayou.config import DEFAULT_BASE_URLS, DEFAULT_KEY_ENVS, ROUTING_VENDORS, Config
+from mirayou.providers import VENDORS, _http, get_provider
+from mirayou.providers.base import Message
+from mirayou.providers.deepseek import DeepSeekProvider
+from mirayou.providers.openai_compatible import OpenAICompatibleProvider
+from mirayou.server.dispatch import MissingKey, VENDOR_NAMES
+from mirayou.types import Frame
 
 # vendor, the model the app and the brain default to, its key variable, its host.
 RESELLERS = (
@@ -44,9 +44,9 @@ W, H = 1920, 1080
 def no_reseller_keys(monkeypatch):
     """No key from whoever runs the suite, and one place to set a synthetic one.
 
-    FREEFALL_APP_KEYS is cleared too: the app's missing-key wording drops the
+    MIRAYOU_APP_KEYS is cleared too: the app's missing-key wording drops the
     variable name, and these tests ask for it."""
-    for name in [env for _, _, env, _ in RESELLERS] + ["OPENAI_COMPATIBLE_API_KEY", "FREEFALL_APP_KEYS"]:
+    for name in [env for _, _, env, _ in RESELLERS] + ["OPENAI_COMPATIBLE_API_KEY", "MIRAYOU_APP_KEYS"]:
         monkeypatch.delenv(name, raising=False)
     return monkeypatch
 
@@ -181,7 +181,7 @@ def test_the_app_checks_keys_where_the_brain_sends_them():
     Python. If one moves alone the app proves a key at one host and the brain
     then sends it to another, so a saved key would be checked in the wrong place.
     """
-    text = (Path(__file__).resolve().parents[1] / "app/Sources/FreefallCore/KeyCheck.swift").read_text()
+    text = (Path(__file__).resolve().parents[1] / "app/Sources/MiraYouCore/KeyCheck.swift").read_text()
     checked = dict(re.findall(r'Route\(vendor: "([a-z-]+)", base: "([^"]+)"', text))
     for vendor, base in sorted(checked.items()):
         brain = DEFAULT_BASE_URLS[vendor]

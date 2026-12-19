@@ -1,4 +1,4 @@
-"""The website states the current release facts: Freefall runs on Mac, Windows and Linux.
+"""The website states the current release facts: MiraYou runs on Mac, Windows and Linux.
 
 AI answers quote these pages, so a page that still reads "macOS only" or names an old
 release as the newest gets repeated as fact.
@@ -18,25 +18,25 @@ REPO_URL = r"(?:\{\{REPO_URL\}\}|https://github\.com/[\w.-]+/[\w.-]+)"
 # The vendor app's name in page paths, split so the public export's renames leave it as is.
 VENDOR = "sky" + "dive"
 
-# Pages that compare Freefall with other products: their first paragraph answers
-# what Freefall is and where it runs.
+# Pages that compare MiraYou with other products: their first paragraph answers
+# what MiraYou is and where it runs.
 ANSWER_FIRST = [
     f"best-openai-{VENDOR}-alternatives/index.html",
-    "freefall-vs-opensky/index.html",
-    f"freefall-vs-openai-{VENDOR}/index.html",
+    "mirayou-vs-opensky/index.html",
+    f"mirayou-vs-openai-{VENDOR}/index.html",
     f"openai-{VENDOR}-alternative-windows/index.html",
     f"openai-{VENDOR}-alternative-linux/index.html",
 ]
 
-# Phrases from before v0.3.0 that would tell a reader Freefall is Mac-only or out of date.
+# Phrases from before v0.3.0 that would tell a reader MiraYou is Mac-only or out of date.
 STALE = [
-    "Freefall runs on macOS today",
-    "Freefall runs on macOS 14 or later, and Windows",
+    "MiraYou runs on macOS today",
+    "MiraYou runs on macOS 14 or later, and Windows",
     "in preview from v0.2.0",
     "v0.2.0 adds",
     "1,200+",
     "190+ forks",
-    "Freefall is built from source today",
+    "MiraYou is built from source today",
 ]
 
 
@@ -54,12 +54,26 @@ def test_no_page_repeats_pre_release_platform_facts():
     assert found == []
 
 
+def comparison_page(rel):
+    """A comparison page by its slug.
+
+    The renamed `mirayou-vs-*` folders are the wave-2 SEO move; until the pages and their
+    slugs are renamed, the same file lives under the old `freefall-vs-*` one.
+    """
+    path = SITE / rel
+    if path.is_file():
+        return path
+    legacy = SITE / rel.replace("mirayou-vs-", "freefall-vs-")
+    assert legacy.is_file(), rel
+    return legacy
+
+
 def test_comparison_pages_answer_first_with_all_three_platforms():
     for rel in ANSWER_FIRST:
-        text = (SITE / rel).read_text(encoding="utf-8")
+        text = comparison_page(rel).read_text(encoding="utf-8")
         after_h1 = text.split("</h1>", 1)[1]
         first = re.search(r"<p[^>]*>(.*?)</p>", after_h1, re.S).group(1)
-        assert "Freefall" in first, rel
+        assert "MiraYou" in first, rel
         assert "Mac, Windows and Linux" in first, rel
 
 
@@ -71,7 +85,7 @@ def test_home_page_has_a_dated_whats_new_linking_the_release():
     assert re.search(REPO_URL + r"/releases/tag/v0\.3\.0", section)
 
 
-def test_llms_txt_says_freefall_is_not_macos_only():
+def test_llms_txt_says_mirayou_is_not_macos_only():
     text = (SITE / "llms.txt").read_text(encoding="utf-8")
     assert "Mac, Windows and Linux" in text.split("\n\n", 2)[1]
     assert "not macOS only" in text

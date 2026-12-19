@@ -8,13 +8,13 @@ import json
 import httpx
 import pytest
 
-from freefall.brain import RunResult
-from freefall.config import Config
-from freefall.providers import _http, get_provider
-from freefall.providers.base import Message, ProviderError
-from freefall.redact import error_text
-from freefall.server.session import failure_message
-from freefall.types import Frame
+from mirayou.brain import RunResult
+from mirayou.config import Config
+from mirayou.providers import _http, get_provider
+from mirayou.providers.base import Message, ProviderError
+from mirayou.redact import error_text
+from mirayou.server.session import failure_message
+from mirayou.types import Frame
 
 import test_brain
 
