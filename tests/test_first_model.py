@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 from freefall import cli, first_model
-from freefall.config import Config, load_config
+from freefall.config import DEFAULT_KEY_ENVS, Config, load_config
 
 ROOT = Path(__file__).resolve().parents[1]
 MODEL_CHOICE = ROOT / "app/Sources/FreefallCore/ModelChoice.swift"
@@ -112,18 +112,10 @@ def empty_config(tmp_path):
 
 @pytest.fixture
 def no_keys(monkeypatch):
-    for name in (
-        "OPENROUTER_API_KEY",
-        "GEMINI_API_KEY",
-        "GOOGLE_API_KEY",
-        "OPENAI_API_KEY",
-        "ANTHROPIC_API_KEY",
-        "DEEPSEEK_API_KEY",
-        "CLAUDE_API_KEY",
-        "AI_GATEWAY_API_KEY",
-        "FREEFALL_PROVIDER",
-        "FREEFALL_PROVIDER",
-    ):
+    # Derived from the brain's own table: a key added to DEFAULT_KEY_ENVS is
+    # cleared here too, so a real credential in the shell cannot pick a company.
+    names = [n for envs in DEFAULT_KEY_ENVS.values() for n in envs]
+    for name in names + ["FREEFALL_PROVIDER"]:
         monkeypatch.delenv(name, raising=False)
 
 

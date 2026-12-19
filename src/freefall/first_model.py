@@ -47,6 +47,11 @@ STATIC_DEFAULTS = (
     ("anthropic", "claude-haiku-5-5"),
     ("gemini", "gemini-3.1-flash-lite"),
     ("deepseek", "deepseek-flash"),
+    # The resellers last, on the id each shop answers to today: the app lists
+    # the same default, so one new key never means two different models.
+    ("kourier", "deepseek-v4.1-flash"),
+    ("bharatcode", "glm-5.3-flash"),
+    ("neonode", "glm-5.3"),
 )
 
 # Ollama names that take images. Kept in step with ModelChoice.visionHints.

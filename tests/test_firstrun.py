@@ -22,7 +22,7 @@ from freefall.cli import (
     serve_notes,
 )
 from freefall.commands import Command, parse_all, parse_line
-from freefall.config import Config
+from freefall.config import DEFAULT_KEY_ENVS, Config
 from freefall.providers import get_provider
 from freefall.providers.fake import DEMO_SCRIPT
 from freefall.server import Hub
@@ -40,16 +40,9 @@ ALL_OK = [
 
 
 def _clear_keys(monkeypatch):
-    for name in (
-        "OPENAI_API_KEY",
-        "ANTHROPIC_API_KEY",
-        "CLAUDE_API_KEY",
-        "GEMINI_API_KEY",
-        "GOOGLE_API_KEY",
-        "OPENROUTER_API_KEY",
-        "DEEPSEEK_API_KEY",
-        "TYPESAFE_API_KEY",
-    ):
+    # Every variable the brain reads as a key, so a vendor added later cannot
+    # make these tests see a real credential from the shell.
+    for name in (n for names in DEFAULT_KEY_ENVS.values() for n in names):
         monkeypatch.delenv(name, raising=False)
 
 

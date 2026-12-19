@@ -209,7 +209,65 @@ struct OBChoiceCard: View {
     }
 }
 
-/// A two or three way choice drawn as pills (pure SwiftUI so it renders to PNG).
+/// Pills left to right, wrapping to a new row when they no longer fit one.
+/// Pure SwiftUI, so it still renders to PNG.
+private struct OBFlow: Layout {
+    var spacing: CGFloat = 4
+
+    private struct Row {
+        var frames: [(index: Int, size: CGSize)] = []
+        var width: CGFloat = 0
+        var height: CGFloat = 0
+
+        mutating func add(_ size: CGSize, at index: Int, gap: CGFloat) {
+            if !frames.isEmpty { width += gap }
+            frames.append((index, size))
+            width += size.width
+            height = max(height, size.height)
+        }
+    }
+
+    private func rows(_ proposal: ProposedViewSize, _ subviews: Subviews) -> [Row] {
+        let limit = proposal.width ?? .infinity
+        var out: [Row] = []
+        var row = Row()
+        for (index, sub) in subviews.enumerated() {
+            let size = sub.sizeThatFits(.unspecified)
+            // A second entry that would overrun the line starts a new row.
+            if !row.frames.isEmpty, row.width + spacing + size.width > limit {
+                out.append(row)
+                row = Row()
+            }
+            row.add(size, at: index, gap: spacing)
+        }
+        if !row.frames.isEmpty { out.append(row) }
+        return out
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let laid = rows(proposal, subviews)
+        let width = min(laid.map(\.width).max() ?? 0, proposal.width ?? .infinity)
+        let height = laid.reduce(0) { $0 + $1.height } + spacing * CGFloat(max(laid.count - 1, 0))
+        return CGSize(width: width, height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var y = bounds.minY
+        for row in rows(proposal, subviews) {
+            var x = bounds.minX
+            for frame in row.frames {
+                subviews[frame.index].place(at: CGPoint(x: x, y: y), anchor: .topLeading,
+                                           proposal: ProposedViewSize(frame.size))
+                x += frame.size.width + spacing
+            }
+            y += row.height + spacing
+        }
+    }
+}
+
+/// A choice drawn as pills, wrapping when they do not fit one row. Onboarding
+/// offers every keyed provider here (#759), so the list grows with the vendor
+/// table and must not shrink or clip the names.
 struct OBSegments<V: Hashable>: View {
     let label: String
     let options: [(value: V, title: String)]
@@ -217,7 +275,7 @@ struct OBSegments<V: Hashable>: View {
     var enabled = true
 
     var body: some View {
-        HStack(spacing: 4) {
+        OBFlow(spacing: 4) {
             ForEach(options.indices, id: \.self) { i in
                 let o = options[i]
                 let on = o.value == selection

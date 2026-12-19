@@ -135,6 +135,41 @@ import Testing
             == ["OpenRouter (DeepSeek model)"])
     }
 
+    /// A reseller gateway is the recipient itself: it is named by its own name,
+    /// never as a server on this Mac, and never as the company that made the model.
+    @Test func gatewayProvidersAreNamedAndNeverLookLocal() {
+        let gateways: [(provider: String, name: String, model: String)] = [
+            ("Kourier", "Kourier", "deepseek-v4.1-flash"), ("BharatCode", "BharatCode", "glm-5.3-flash"),
+            ("NeoNode", "NeoNode", "glm-5.3"),
+        ]
+        for g in gateways {
+            #expect(Disclosure.company(vendor: BrainLaunch.provider(named: g.provider).vendor) == g.name)
+            let r = Disclosure.recipients(provider: g.provider, model: g.model, liveProvider: nil, openAIKey: false)
+            #expect(r == [g.name], "\(g.provider) is not named in the disclosure")
+            #expect(Disclosure.menuBarTitle(capture: .screen, targetApp: nil, recipients: r) == "Screen → \(g.name)")
+            #expect(Disclosure.firstRun(provider: g.provider, model: g.model, liveProvider: "gemini-live:x",
+                                        liveOn: false, openAIKey: false)
+                .contains("to \(g.name), while it is running"))
+            // The model's own maker is not what the user bought a key from.
+            #expect(Disclosure.recipient(spec: "\(g.name.lowercased()):\(g.model)") == g.name)
+            // A maker-prefixed id on a reseller still names the reseller alone,
+            // as the Rust client's disclosure does (a router, unlike OpenRouter,
+            // owes the user nothing about whose model it sold).
+            #expect(Disclosure.recipient(spec: "\(g.name.lowercased()):google/gemini-3.1-flash") == g.name)
+            #expect(Disclosure.plannerName(provider: g.provider, model: "anthropic/claude-haiku-5.5") == g.name)
+            // Not a local server: a remote Ollama address names Ollama only for the Local model.
+            #expect(Disclosure.recipients(provider: g.provider, model: g.model, liveProvider: nil, openAIKey: false,
+                                          localBaseURL: "http://gpu-box.lan:11434/v1") == [g.name])
+        }
+        #expect(!Disclosure.resellers.contains("openrouter") && !Disclosure.resellers.contains("ollama"))
+        // A gateway is a new company: switching to one asks again and names it.
+        var consent = Disclosure.Consent()
+        consent.accept(Disclosure.recipients(provider: "OpenAI", liveProvider: nil, openAIKey: false))
+        let kourier = Disclosure.recipients(provider: "Kourier", liveProvider: nil, openAIKey: false)
+        #expect(!consent.covers(kourier) && consent.unaccepted(kourier) == ["Kourier"])
+        #expect(Disclosure.newRecipientsLine(kourier) == "New since you last agreed: Kourier.")
+    }
+
     /// Turning Live on adds the Live model's company: the accepted set does
     /// not cover it, so the app asks again and names who is new.
     @Test func liveOnAddsGoogleAndAsks() {

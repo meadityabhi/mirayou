@@ -30,6 +30,11 @@ VENDORS: dict[str, str] = {
     "ollama": "openai_compatible",
     "lmstudio": "openai_compatible",
     "vllm": "openai_compatible",
+    # Resellers, on the same wire as a local vLLM: what differs is their base
+    # URL, whose key they read, and the label the plan is written under.
+    "kourier": "openai_compatible",
+    "bharatcode": "openai_compatible",
+    "neonode": "openai_compatible",
     "chatgpt": "chatgpt",
     "codex": "chatgpt",
     "fake": "fake",

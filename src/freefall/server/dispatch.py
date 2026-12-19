@@ -223,6 +223,11 @@ VENDOR_NAMES = {
     "deepseek": "DeepSeek",
     "vercel": "Vercel AI Gateway",
     "typesafe": "Typesafe",
+    # Resellers: the screen goes to the shop, not to the model's maker, and its
+    # ids carry no company prefix, so config.ROUTING_VENDORS stays without them.
+    "kourier": "Kourier",
+    "bharatcode": "BharatCode",
+    "neonode": "NeoNode",
 }
 
 

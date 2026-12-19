@@ -68,4 +68,24 @@ import Testing
         #expect(ModelChoice.providerAfterChatGPTOff(previous: "Anthropic") == "Anthropic")
         #expect(ModelChoice.providerAfterChatGPTOff(previous: "gone") == ModelChoice.defaultProvider)
     }
+
+    /// The providers with a key are offered in the brain's `first_model.STATIC_DEFAULTS`
+    /// order, the gateways last among them, before Local.
+    @Test func keyedProvidersKeepTheBrainOrderWithTheGatewaysAfterDeepSeek() {
+        #expect(ModelChoice.keyedProviders.map(\.vendor) == ["openrouter", "openai", "anthropic", "gemini", "deepseek",
+                                                             "kourier", "bharatcode", "neonode"])
+    }
+
+    /// A gateway key is a real model: the Demo model offers it, saving it leaves
+    /// Demo, and a fresh install with only that key starts on it, not on Demo.
+    @Test func aGatewayKeyCountsAsAWorkingModel() {
+        #expect(ModelChoice.offer(provider: "Demo", chatgpt: .missing, keySaved: { $0 == "NEONODE_API_KEY" })?.provider == "NeoNode")
+        #expect(ModelChoice.providerAfterSavingKey(current: "Demo", account: "KOURIER_API_KEY") == "Kourier")
+        let p = ModelChoice.firstWorking(keySaved: { $0 == "BHARATCODE_API_KEY" }, chatgpt: .signedOut, ollamaModels: [],
+                                         picks: .empty)
+        #expect(BrainLaunch.spec(provider: p.provider, model: p.model) == "bharatcode:glm-5.3-flash")
+        #expect(!ModelChoice.needsRealModel(provider: "Kourier", keySaved: { $0 == "KOURIER_API_KEY" }))
+        // Unmeasured by the benchmark, so a better measured provider can still win later.
+        #expect(ModelChoice.mayImprove(provider: "BharatCode", picks: .empty))
+    }
 }

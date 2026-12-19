@@ -11,9 +11,43 @@ import Testing
         #expect(BrainLaunch.spec(provider: "Demo", model: "") == "fake:demo")
         #expect(BrainLaunch.spec(provider: "openai", model: "gpt-6-luna") == "openai:gpt-6-luna")
         #expect(BrainLaunch.keyAccounts == ["OPENROUTER_API_KEY", "OPENAI_API_KEY", "ANTHROPIC_API_KEY", "GEMINI_API_KEY",
-                                            "DEEPSEEK_API_KEY"])
+                                            "DEEPSEEK_API_KEY", "KOURIER_API_KEY", "BHARATCODE_API_KEY", "NEONODE_API_KEY"])
         #expect(BrainLaunch.spec(provider: "DeepSeek", model: "") == "deepseek:deepseek-flash")
         #expect(BrainLaunch.provider(named: "Demo").keyAccount == nil)
+    }
+
+    /// The reseller gateways are ordinary providers: their own Keychain account,
+    /// the brain's vendor prefix and a default model, placed as the brain's
+    /// `first_model.STATIC_DEFAULTS` has them (after DeepSeek, before Local).
+    @Test func gatewayProvidersBringTheirKeyAndDefaultModel() {
+        #expect(BrainLaunch.providers.map(\.name) == ["OpenRouter", "OpenAI", "Anthropic", "Gemini", "DeepSeek",
+                                                      "Kourier", "BharatCode", "NeoNode", "Local",
+                                                      ChatGPTPlan.providerName, "Demo"])
+        #expect(BrainLaunch.provider(named: "Kourier").vendor == "kourier")
+        #expect(BrainLaunch.provider(named: "BharatCode").keyAccount == "BHARATCODE_API_KEY")
+        #expect(BrainLaunch.provider(named: "NeoNode").defaultModel == "glm-5.3")
+        #expect(BrainLaunch.spec(provider: "Kourier", model: "  ") == "kourier:deepseek-v4.1-flash")
+        #expect(BrainLaunch.spec(provider: "BharatCode", model: "deepseek-v4.1-flash") == "bharatcode:deepseek-v4.1-flash")
+        let gateways = BrainLaunch.providers.filter { ["kourier", "bharatcode", "neonode"].contains($0.vendor) }
+        let scriptedGateways = gateways.filter { $0.scripted }
+        #expect(scriptedGateways.isEmpty, "a gateway is not a dry-run script")
+        // Where to get the key is said in plain words, like the other providers.
+        for p in BrainLaunch.providers where p.keyAccount != nil {
+            #expect(p.keyHint.contains("."), "\(p.name) names no place to get a key")
+        }
+    }
+
+    @Test func theBrainGetsTheSelectedGatewayKey() {
+        #expect(BrainLaunch.brainKeyAccounts(provider: "Kourier", liveProvider: "gemini-live:gemini-4-live")
+            == ["KOURIER_API_KEY", "GEMINI_API_KEY", "OPENAI_API_KEY"])
+        #expect(BrainLaunch.brainKeyAccounts(provider: "BharatCode", liveProvider: "none:x") == ["BHARATCODE_API_KEY", "OPENAI_API_KEY"])
+        #expect(BrainLaunch.brainKeyAccounts(provider: "NeoNode", liveProvider: "openai-realtime:gpt-realtime")
+            == ["NEONODE_API_KEY", "OPENAI_API_KEY"])
+        #expect(!BrainLaunch.brainKeyAccounts(provider: "Kourier", liveProvider: "none:x").contains("BHARATCODE_API_KEY"))
+        // A gateway key inherited from the app's environment never reaches its brain either.
+        for k in ["KOURIER_API_KEY", "BHARATCODE_API_KEY", "NEONODE_API_KEY"] {
+            #expect(BrainLaunch.isInheritedAPIKeyEnv(k), "\(k) reaches the brain from the shell")
+        }
     }
 
     @Test func brainGetsTheSelectedProvidersKeyNotEveryKey() {

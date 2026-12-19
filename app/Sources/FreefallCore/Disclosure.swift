@@ -15,6 +15,11 @@ public enum Disclosure {
         case "anthropic", "claude": return "Anthropic"
         case "gemini", "google", "gemini-live", "gemini-duplex", "gemini-computer-use": return "Google"
         case "deepseek": return "DeepSeek"
+        // Reseller gateways: the key is bought from them, so they are the recipient,
+        // not an anonymous route to a model company.
+        case "kourier": return "Kourier"
+        case "bharatcode": return "BharatCode"
+        case "neonode": return "NeoNode"
         case "dashscope", "qwen", "qwen-omni": return "Alibaba Cloud"
         case "vercel": return "Vercel"
         case "groq": return "Groq"  // speech-to-text
@@ -48,8 +53,20 @@ public enum Disclosure {
     /// The planner's recipient as people read it: "OpenAI", or for a router
     /// that passes the request on, "OpenRouter (Google model)".
     public static func plannerName(provider: String, model: String?) -> String? {
-        guard let company = company(vendor: BrainLaunch.provider(named: provider).vendor) else { return nil }
-        guard let model, let routed = modelCompany(model), routed != company else { return company }
+        let vendor = BrainLaunch.provider(named: provider).vendor.lowercased()
+        guard let company = company(vendor: vendor) else { return nil }
+        return named(vendor: vendor, company: company, model: model ?? "")
+    }
+
+    /// Vendors that sell other companies' models under their own key: people buy
+    /// from them, so they are the recipient named, whatever the model id says
+    /// (unlike OpenRouter, whose upstream is part of the service).
+    static let resellers: Set<String> = ["kourier", "bharatcode", "neonode"]
+
+    /// A recipient's name: the company alone, or with the model's maker when a
+    /// router forwards the request on to one that is not itself.
+    static func named(vendor: String, company: String, model: String) -> String {
+        guard !resellers.contains(vendor), let routed = modelCompany(model), routed != company else { return company }
         return "\(company) (\(routed) model)"
     }
 
@@ -85,8 +102,7 @@ public enum Disclosure {
         if vendor == "jev" || vendor == "typesafe", rest.lowercased().hasPrefix("openrouter:") { return "OpenRouter" }
         if let label = selfHosted[vendor] { return remoteServer(baseURL: baseURL(vendor), label: label) }
         guard let company = company(vendor: vendor) else { return vendor }
-        if let routed = modelCompany(rest), routed != company { return "\(company) (\(routed) model)" }
-        return company
+        return named(vendor: vendor, company: company, model: rest)
     }
 
     /// Who receives data while Freefall runs: the planner's company (with the

@@ -25,6 +25,11 @@ DEFAULT_PING_MODELS = {
     "gemini": "gemini:gemini-3.1-flash-lite",
     "openrouter": "openrouter:google/gemini-3.1-flash-lite",
     "deepseek": "deepseek:deepseek-flash",
+    # Each reseller's planner default (first_model.STATIC_DEFAULTS), so a plain
+    # `doctor --ping` proves the model the app would actually run there.
+    "kourier": "kourier:deepseek-v4.1-flash",
+    "bharatcode": "bharatcode:glm-5.3-flash",
+    "neonode": "neonode:glm-5.3",
 }
 
 
@@ -384,6 +389,9 @@ KEY_ENV_FOR = {
     "openrouter": "OPENROUTER_API_KEY",
     "deepseek": "DEEPSEEK_API_KEY",
     "vercel": "AI_GATEWAY_API_KEY",
+    "kourier": "KOURIER_API_KEY",
+    "bharatcode": "BHARATCODE_API_KEY",
+    "neonode": "NEONODE_API_KEY",
 }
 
 # Freefall.app: provider names in Settings -> brain vendor. Keys live in the
@@ -400,6 +408,11 @@ APP_PROVIDERS = {
     "vercel ai gateway": "vercel",
     "local": "ollama",
     "demo": "fake",
+    # No alias needed: the app spells each reseller exactly its vendor slug (the
+    # names in dispatch.VENDOR_NAMES), and the lookup lowercases what it reads.
+    "kourier": "kourier",
+    "bharatcode": "bharatcode",
+    "neonode": "neonode",
 }
 # Set by Freefall.app on the brain it starts: the key env var names it supplied
 # from the Keychain (names only, never values). Present = the app started us.
@@ -797,6 +810,9 @@ def cmd_doctor(args) -> int:
         "openrouter",
         "deepseek",
         "vercel",
+        "kourier",
+        "bharatcode",
+        "neonode",
         "openai-compatible",
         "typesafe",
         "deepgram",

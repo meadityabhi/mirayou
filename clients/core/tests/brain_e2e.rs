@@ -69,6 +69,9 @@ fn brain_with_token(token: Option<&str>) -> Option<FakeBrain> {
         .env_remove("ANTHROPIC_API_KEY")
         .env_remove("GEMINI_API_KEY")
         .env_remove("OPENROUTER_API_KEY")
+        .env_remove("KOURIER_API_KEY")
+        .env_remove("BHARATCODE_API_KEY")
+        .env_remove("NEONODE_API_KEY")
         // Only the token given here: never one from the test's environment.
         .env_remove("FREEFALL_OWNER_TOKEN")
         .envs(token.map(|t| ("FREEFALL_OWNER_TOKEN", t)))

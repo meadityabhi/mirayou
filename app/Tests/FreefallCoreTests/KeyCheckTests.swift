@@ -45,6 +45,38 @@ import Testing
         #expect(v == .unreachable && sent == 0)
     }
 
+    // MARK: The reseller gateways
+
+    /// Each gateway is checked at the base URL the brain will use, with the key in a
+    /// Bearer header, and answers on the OpenAI wire: a 401 is a refusal, not a lost
+    /// connection, so a pasted-but-wrong key never saves.
+    @Test func gatewayKeysAreCheckedAtTheirOwnBaseURL() async throws {
+        let bases = ["Kourier": "https://api.kourier.sh/v1", "BharatCode": "https://bharatcode.ai/api/model/v1",
+                     "NeoNode": "https://reseller.neonode.cloud/v1"]
+        for (provider, base) in bases {
+            let r = try #require(KeyCheck.request(provider: provider, key: "gw-test"), "\(provider) has no check")
+            #expect(r.url?.absoluteString == base + "/models")
+            #expect(r.value(forHTTPHeaderField: "Authorization") == "Bearer gw-test")
+            #expect(KeyCheck.vendor(provider: provider) == BrainLaunch.provider(named: provider).vendor)
+        }
+        func verdict(_ provider: String, _ status: Int?) async -> KeyCheck.Verdict {
+            await KeyCheck.check(provider: provider, key: "k") { _ in status }
+        }
+        let refused = await verdict("Kourier", 401)
+        #expect(refused == .refused && !refused.saves)  // a wrong key never saves
+        #expect(await verdict("NeoNode", 403) == .refused)
+        #expect(await verdict("Kourier", 429) == .limited)
+        #expect(await verdict("NeoNode", 402) == .limited)
+        #expect(await verdict("Kourier", 500) == .unreachable)  // a server error says nothing about the key
+        #expect(await verdict("Kourier", nil) == .unreachable)
+        // BharatCode answers /models with 200 even with no header at all, so its 200
+        // must not be reported to the user as a checked key. The key still saves.
+        let publicList = await verdict("BharatCode", 200)
+        #expect(publicList == .notVerified && publicList.saves)
+        #expect(await verdict("Kourier", 200) == .valid)
+        #expect(await verdict("NeoNode", 200) == .valid)
+    }
+
     // MARK: A custom base URL (a gateway): the key goes where the brain sends it.
 
     @Test func anAllowedCustomBaseURLIsCheckedThere() async {

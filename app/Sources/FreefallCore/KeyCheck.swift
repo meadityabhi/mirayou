@@ -31,7 +31,7 @@ public enum KeyCheck {
             case .limited: return "Key accepted and saved, but the company says it is over its limit or out of credit."
             case .refused: return "The company refused this key. Check it and paste it again."
             case .unreachable: return "Could not check the key (no connection?). Save it anyway, or try again."
-            case .notVerified: return "Saved in the Keychain, not verified: your custom base URL could not confirm the key."
+            case .notVerified: return "Saved in the Keychain, not verified: the service did not confirm the key."
             }
         }
     }
@@ -43,6 +43,9 @@ public enum KeyCheck {
         let base: String
         let path: String
         let headers: (String) -> [String: String]
+        /// A 200 proves the key. False where the endpoint answers anyone, so a
+        /// 200 only proves the URL spoke and must not be claimed as verified.
+        var provesKey = true
     }
 
     static func route(_ provider: String) -> Route? {
@@ -57,6 +60,15 @@ public enum KeyCheck {
                          headers: { ["x-goog-api-key": $0] })
         case "OpenRouter": return Route(vendor: "openrouter", base: "https://openrouter.ai/api/v1", path: "/key", headers: bearer)
         case "DeepSeek": return Route(vendor: "deepseek", base: "https://api.deepseek.com", path: "/models", headers: bearer)
+        // The reseller gateways (BrainLaunch.providers) answer on the OpenAI wire, so a bad key is
+        // a 401 = refused. BharatCode answers /models with 200 even with no header at all (measured
+        // 19 Dec 2026), so its check says nothing about the key and is reported as not verified.
+        case "Kourier": return Route(vendor: "kourier", base: "https://api.kourier.sh/v1", path: "/models", headers: bearer)
+        case "BharatCode":
+            return Route(vendor: "bharatcode", base: "https://bharatcode.ai/api/model/v1", path: "/models",
+                         headers: bearer, provesKey: false)
+        case "NeoNode":
+            return Route(vendor: "neonode", base: "https://reseller.neonode.cloud/v1", path: "/models", headers: bearer)
         default: return nil
         }
     }
@@ -117,10 +129,12 @@ public enum KeyCheck {
     /// A custom base URL that gives no usable answer (a gateway without a
     /// models list, a server error, no connection) saves the key as not
     /// verified instead of blocking setup; a refusal is still a refusal.
-    public static func verdict(status: Int?, custom: Bool = false) -> Verdict {
+    /// `provesKey`: false when the endpoint answers without a key, so a 200
+    /// cannot be reported as a verified key.
+    public static func verdict(status: Int?, custom: Bool = false, provesKey: Bool = true) -> Verdict {
         guard let status else { return custom ? .notVerified : .unreachable }
         switch status {
-        case 200..<300: return .valid
+        case 200..<300: return provesKey ? .valid : .notVerified
         case 401, 403: return .refused
         case 402, 429: return .limited
         case 400 where !custom: return .refused  // Gemini answers 400 API_KEY_INVALID
@@ -134,7 +148,8 @@ public enum KeyCheck {
         switch plan(provider: provider, key: key, baseURL: baseURL, allowCleartext: allowCleartext) {
         case .none: return .unreachable
         case .saveUnchecked: return .notVerified
-        case .send(let r, let custom): return verdict(status: await send(r), custom: custom)
+        case .send(let r, let custom):
+            return verdict(status: await send(r), custom: custom, provesKey: route(provider)?.provesKey ?? true)
         }
     }
 }

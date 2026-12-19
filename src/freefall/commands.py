@@ -706,11 +706,18 @@ def coordinate_space(provider, override: str | None = None) -> str:
 
 
 def model_space(model: str) -> str:
-    """Convention by model id, for adapters that serve many vendors' models."""
+    """Convention by model id, for adapters that serve many vendors' models. A
+    grid model planned in pixels never errors, it only lands off target, so the
+    id is the one place the miss can still be caught, whoever resells it."""
     model = model.lower()
     # Qwen3-VL, Qwen3.5 and Holo3 (H Company's Qwen3.5 fine-tune, e.g.
     # holo-3.1) point on a 0-1000 grid. Qwen2.5-VL uses pixels.
     name = model.rsplit("/", 1)[-1]
     if re.match(r"(?:qwen3-vl|qwen3\.5|holo-?3(?:\.\d+)?)(?:$|[:-])", name):
+        return NORM1000
+    # DeepSeek and GLM miss vertically when asked for pixels, the failure that
+    # makes providers/deepseek.py pin its space. Bought through a reseller
+    # (kourier:deepseek-v4.1-flash, neonode:glm-5.3) the id alone says so.
+    if re.match(r"(?:deepseek|glm)(?:$|[:-])", name):
         return NORM1000
     return NORM1000 if "gemini" in model else PIXELS

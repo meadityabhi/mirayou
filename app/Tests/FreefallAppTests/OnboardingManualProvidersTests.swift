@@ -19,6 +19,15 @@ import Testing
     #expect(OnboardingView.manualProviders.contains { $0.value == "DeepSeek" && $0.title == "DeepSeek" })
 }
 
+/// The reseller gateways are set up like the other key providers: their key and
+/// model fields only show when they are in the manual list.
+@MainActor
+@Test func configureManuallyOffersTheGateways() {
+    for name in ["Kourier", "BharatCode", "NeoNode"] {
+        #expect(OnboardingView.manualProviders.contains { $0.value == name && $0.title == name }, "\(name) is missing")
+    }
+}
+
 @MainActor
 @Test func everyManualChoiceIsAKnownProvider() {
     let known = Set(BrainLaunch.providers.map(\.name))
