@@ -553,7 +553,7 @@ struct SettingsView: View {
         Form {
             Section {
                 HStack(spacing: 12) {
-                    DropMark(size: 36)
+                    RocketMark(size: 36)
                     VStack(alignment: .leading) {
                         Text("MiraYou").font(T.title)
                         Text("Version \(MiraYou.version). Open source, model-agnostic.").font(T.callout).foregroundStyle(P.ink2)

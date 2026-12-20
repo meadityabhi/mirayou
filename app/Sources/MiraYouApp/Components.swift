@@ -5,14 +5,26 @@ import SwiftUI
 typealias P = Theme.Palette
 typealias T = Theme.Typography
 
-/// The Drop as a brand mark.
-struct DropMark: View {
+/// The rocket as a brand mark.
+struct RocketMark: View {
     var size: CGFloat = 16
     var body: some View {
-        DropShape().fill(Theme.Gradient.body(for: .idle))
-            .overlay(DropShape().stroke(.white.opacity(0.9), lineWidth: 1))
-            .frame(width: size, height: size)
-            .accessibilityHidden(true)
+        let port = size * (3 + 33 * 0.70710678 * 0.45) / 28.0
+        let hr = size * 3.6 * 0.45 / 28.0
+        ZStack {
+            RocketFlameShape()
+                .fill(LinearGradient(colors: [Color(nsColor: NSColor(hex: 0xFFF1EC)),
+                                              Color(nsColor: NSColor(hex: 0xFFB3BE)),
+                                              Color(nsColor: NSColor(hex: 0xFF5E78))],
+                                     startPoint: .topLeading, endPoint: .bottomTrailing))
+            RocketShape().fill(Theme.Gradient.body(for: .idle))
+            Circle().fill(Color(nsColor: NSColor(hex: 0xF5EFE8)))
+                .frame(width: hr * 2, height: hr * 2)
+                .position(x: port, y: port)
+            RocketShape().stroke(.white.opacity(0.9), lineWidth: max(0.5, size * 1.0 / 28))
+        }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
     }
 }
 
@@ -156,7 +168,7 @@ struct LinkButton: ButtonStyle {
     }
 }
 
-/// Switch tinted Canopy in every window state (the system switch greys out
+/// Switch tinted ruby in every window state (the system switch greys out
 /// in inactive windows, which reads as "off").
 struct CanopySwitch: ToggleStyle {
     func makeBody(configuration: Configuration) -> some View {

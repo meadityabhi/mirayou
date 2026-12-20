@@ -1,23 +1,60 @@
 import AppKit
 import SwiftUI
 
-/// The Drop: a circle (r 9, centre 16,16 in a 28 pt box) with a tangent point
-/// at (3, 3), which is the hotspot.
-public struct DropShape: Shape {
+/// The companion rocket in a 28 pt box. The nose sits at the hotspot (3, 3)
+/// and points up-left, matching the rest angle in Flight.swift.
+public struct RocketShape: Shape {
     public init() {}
     public func path(in rect: CGRect) -> Path {
-        let k = rect.width / 28
-        func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: rect.minX + x * k, y: rect.minY + y * k) }
+        let k = rect.width / 28 * 0.45
+        func q(_ a: CGFloat, _ b: CGFloat) -> CGPoint {
+            let s2 = 0.70710678 as CGFloat
+            let da = a - 37
+            return CGPoint(x: rect.minX + 3 * rect.width / 28 + (-da - b) * s2 * k,
+                           y: rect.minY + 3 * rect.height / 28 + (-da + b) * s2 * k)
+        }
         var path = Path()
-        path.move(to: p(3, 3))
-        path.addLine(to: p(18.43, 7.34))
-        let c = p(16, 16)
-        let a0 = atan2(7.34 - 16, 18.43 - 16)
-        let a1 = atan2(18.43 - 16, 7.34 - 16)
-        path.addArc(center: c, radius: 9 * k, startAngle: .radians(a0), endAngle: .radians(a1), clockwise: false)
+        path.move(to: q(37, 0))
+        path.addCurve(to: q(17, 7.6), control1: q(31.5, 0), control2: q(23.5, 2.4))
+        path.addLine(to: q(-6, 7.6))
+        path.addLine(to: q(-14, 16.6))
+        path.addCurve(to: q(-21, 15.8), control1: q(-16.6, 17.3), control2: q(-19.4, 17.0))
+        path.addLine(to: q(-19, 7.6))
+        path.addCurve(to: q(-19, -7.6), control1: q(-25.0, 5.2), control2: q(-25.0, -5.2))
+        path.addLine(to: q(-21, -15.8))
+        path.addCurve(to: q(-14, -16.6), control1: q(-19.4, -17.0), control2: q(-16.6, -17.3))
+        path.addLine(to: q(-6, -7.6))
+        path.addLine(to: q(17, -7.6))
+        path.addCurve(to: q(37, 0), control1: q(23.5, -2.4), control2: q(31.5, 0))
         path.closeSubpath()
         return path
     }
+}
+
+/// Exhaust flame behind the rocket body (same 28 pt box and orientation).
+public struct RocketFlameShape: Shape {
+    public init() {}
+    public func path(in rect: CGRect) -> Path {
+        let k = rect.width / 28 * 0.45
+        func q(_ a: CGFloat, _ b: CGFloat) -> CGPoint {
+            let s2 = 0.70710678 as CGFloat
+            let da = a - 37
+            return CGPoint(x: rect.minX + 3 * rect.width / 28 + (-da - b) * s2 * k,
+                           y: rect.minY + 3 * rect.height / 28 + (-da + b) * s2 * k)
+        }
+        var path = Path()
+        path.move(to: q(-19.5, 3.9))
+        path.addCurve(to: q(-39, 0), control1: q(-25, 5.6), control2: q(-31, 5.2))
+        path.addCurve(to: q(-19.5, -3.9), control1: q(-31, -5.2), control2: q(-25, -5.6))
+        path.closeSubpath()
+        return path
+    }
+}
+
+/// Porthole centre and radius for the rocket in a 28 pt box.
+enum RocketGeometry {
+    static let porthole = CGPoint(x: 3 + 33 * 0.70710678 * 0.45, y: 3 + 33 * 0.70710678 * 0.45)
+    static let portholeRadius: CGFloat = 3.6 * 0.45
 }
 
 /// Inner glyph: pause bars, check or "!".
@@ -27,25 +64,25 @@ struct BuddyGlyph: View {
         Group {
             switch state {
             case .paused, .waiting:
-                HStack(spacing: 2.2) {
-                    RoundedRectangle(cornerRadius: 0.8).frame(width: 2.2, height: 7)
-                    RoundedRectangle(cornerRadius: 0.8).frame(width: 2.2, height: 7)
+                HStack(spacing: 1.9) {
+                    RoundedRectangle(cornerRadius: 0.7).frame(width: 1.9, height: 5.6)
+                    RoundedRectangle(cornerRadius: 0.7).frame(width: 1.9, height: 5.6)
                 }
             case .error:
-                Text("!").font(.system(size: 10, weight: .heavy))
+                Text("!").font(.system(size: 9, weight: .heavy))
             case .done:
-                Image(systemName: "checkmark").font(.system(size: 7.5, weight: .heavy))
+                Image(systemName: "checkmark").font(.system(size: 6.8, weight: .heavy))
             default:
                 EmptyView()
             }
         }
         .foregroundStyle(.white)
-        .position(x: 16, y: 16)
+        .position(x: 17.2, y: 17.2)
         .transition(.scale.combined(with: .opacity))
     }
 }
 
-/// The companion body with its state effects. 28 x 28, tip at (3, 3).
+/// The companion rocket with its state effects. 28 x 28, nose at (3, 3).
 public struct BuddyView: View {
     public let state: BuddyState
     public var micLevel: Double = 0
@@ -75,44 +112,52 @@ public struct BuddyView: View {
         ZStack {
             if state == .listening {
                 let lv = micLevel
-                Circle().stroke(Theme.Palette.canopy, lineWidth: 1.6)
-                    .frame(width: 22, height: 22)
+                Circle().stroke(Theme.Palette.canopy, lineWidth: 1.4)
+                    .frame(width: 19, height: 19)
                     .scaleEffect(reduce ? 1.3 : 1 + lv * 0.9)
                     .opacity(reduce ? 0.2 + lv * 0.5 : 0.55)
-                    .position(x: 16, y: 16)
+                    .position(x: 15, y: 15)
                 if !reduce {
-                    Circle().stroke(Theme.Palette.canopy, lineWidth: 1.2)
-                        .frame(width: 22, height: 22)
+                    Circle().stroke(Theme.Palette.canopy, lineWidth: 1.1)
+                        .frame(width: 19, height: 19)
                         .scaleEffect(1.3 + lv * 1.3)
                         .opacity(0.22)
-                        .position(x: 16, y: 16)
+                        .position(x: 15, y: 15)
                 }
             }
             if let b = burst, b < 0.6 {
-                Circle().stroke(Theme.Palette.landed, lineWidth: 2)
-                    .frame(width: 22, height: 22)
+                Circle().stroke(Theme.Palette.landed, lineWidth: 1.8)
+                    .frame(width: 19, height: 19)
                     .scaleEffect(0.6 + 1.6 * (b / 0.6))
                     .opacity(0.5 * (1 - b / 0.6))
-                    .position(x: 16, y: 16)
+                    .position(x: 15, y: 15)
             }
+            RocketFlameShape()
+                .fill(LinearGradient(colors: [Color(nsColor: NSColor(hex: 0xFFF6F3)),
+                                              Color(nsColor: NSColor(hex: 0xFFD1D8)),
+                                              Color(nsColor: NSColor(hex: 0xFF8FA1))],
+                                     startPoint: .topLeading, endPoint: .bottomTrailing))
             // Two stacked fills so state colour crossfades instead of interpolating gradients.
-            DropShape().fill(Theme.Gradient.body(for: .idle)).opacity(state.usesCanopy ? 1 : 0)
-            DropShape().fill(Theme.Gradient.body(for: state)).opacity(state.usesCanopy ? 0 : 1)
+            RocketShape().fill(Theme.Gradient.body(for: .idle)).opacity(state.usesCanopy ? 1 : 0)
+            RocketShape().fill(Theme.Gradient.body(for: state)).opacity(state.usesCanopy ? 0 : 1)
             if state == .thinking {
-                ShimmerBand(time: time).frame(width: 28, height: 28).clipped().mask(DropShape())
+                ShimmerBand(time: time).frame(width: 28, height: 28).clipped().mask(RocketShape())
             }
-            Ellipse().fill(.white.opacity(0.35)).frame(width: 9, height: 6)
-                .rotationEffect(.degrees(-45)).position(x: 12.5, y: 12.5)
+            Circle().fill(Color(nsColor: NSColor(hex: 0xF5EFE8)))
+                .frame(width: RocketGeometry.portholeRadius * 2, height: RocketGeometry.portholeRadius * 2)
+                .position(RocketGeometry.porthole)
+            Ellipse().fill(.white.opacity(0.30)).frame(width: 5.4, height: 2.6)
+                .rotationEffect(.degrees(-45)).position(x: 10.2, y: 10.2)
             if Theme.Accessibility.increaseContrast {
-                DropShape().stroke(Theme.Palette.ink.opacity(0.6), lineWidth: 2.6)
+                RocketShape().stroke(Theme.Palette.ink.opacity(0.6), lineWidth: 2.4)
             }
-            DropShape().stroke(.white.opacity(0.95), lineWidth: 1.6)
+            RocketShape().stroke(.white.opacity(0.95), lineWidth: 1.4)
             BuddyGlyph(state: state)
         }
         .frame(width: 28, height: 28)
         .compositingGroup()
         .shadow(color: glow.0, radius: glow.1, y: glow.2)
-        .scaleEffect(1 + 0.035 * breath, anchor: UnitPoint(x: 16 / 28, y: 16 / 28))
+        .scaleEffect(1 + 0.035 * breath, anchor: UnitPoint(x: 15 / 28, y: 15 / 28))
         .offset(y: -1.5 * breath)
         .animation(.easeInOut(duration: Theme.Duration.fast), value: state)
         .accessibilityHidden(true)

@@ -466,25 +466,54 @@ enum AppWindows {
     }
 }
 
-/// Menu-bar icon: template outline, with an orange dot during tasks or microphone capture.
+/// Menu-bar icon: template rocket mark, with a ruby dot during tasks or microphone capture.
 enum StatusIcon {
     static func image(running: Bool) -> NSImage {
         let size = NSSize(width: 18, height: 18)
         let img = NSImage(size: size, flipped: true) { _ in
-            let k: CGFloat = 14 / 28
-            let p = NSBezierPath()
-            func pt(_ x: CGFloat, _ y: CGFloat) -> NSPoint { NSPoint(x: 2 + x * k, y: 2 + y * k) }
-            p.move(to: pt(3, 3))
-            p.line(to: pt(18.43, 7.34))
-            p.appendArc(withCenter: pt(16, 16), radius: 9 * k, startAngle: atan2(7.34 - 16, 18.43 - 16) * 180 / .pi,
-                        endAngle: atan2(18.43 - 16, 7.34 - 16) * 180 / .pi, clockwise: false)
-            p.close()
-            p.lineWidth = 1.4
-            NSColor.black.setStroke()
-            p.stroke()
+            let s2 = 0.70710678 as CGFloat
+            let cx: CGFloat = 54.3 * 0.18
+            let cy: CGFloat = 45.8 * 0.18
+            let k: CGFloat = 0.18 * 1.14
+            func pt(_ a: CGFloat, _ b: CGFloat) -> NSPoint {
+                NSPoint(x: cx + (a + b) * s2 * k, y: cy + (-a + b) * s2 * k)
+            }
+            // A template flips with the menu bar; the live tint needs labelColor.
+            let tint: NSColor = running ? .labelColor : .black
+
+            let flame = NSBezierPath()
+            flame.move(to: pt(-19.5, 3.9))
+            flame.curve(to: pt(-39, 0), controlPoint1: pt(-25, 5.6), controlPoint2: pt(-31, 5.2))
+            flame.curve(to: pt(-19.5, -3.9), controlPoint1: pt(-31, -5.2), controlPoint2: pt(-25, -5.6))
+            flame.close()
+            tint.setFill()
+            flame.fill()
+
+            let body = NSBezierPath()
+            body.move(to: pt(37, 0))
+            body.curve(to: pt(17, 7.6), controlPoint1: pt(31.5, 0), controlPoint2: pt(23.5, 2.4))
+            body.line(to: pt(-6, 7.6))
+            body.line(to: pt(-14, 16.6))
+            body.curve(to: pt(-21, 15.8), controlPoint1: pt(-16.6, 17.3), controlPoint2: pt(-19.4, 17.0))
+            body.line(to: pt(-19, 7.6))
+            body.curve(to: pt(-19, -7.6), controlPoint1: pt(-25.0, 5.2), controlPoint2: pt(-25.0, -5.2))
+            body.line(to: pt(-21, -15.8))
+            body.curve(to: pt(-14, -16.6), controlPoint1: pt(-19.4, -17.0), controlPoint2: pt(-16.6, -17.3))
+            body.line(to: pt(-6, -7.6))
+            body.line(to: pt(17, -7.6))
+            body.curve(to: pt(37, 0), controlPoint1: pt(23.5, -2.4), controlPoint2: pt(31.5, 0))
+            body.close()
+            // Porthole punched out via even-odd winding so the glyph stays crisp as a template.
+            let hole = pt(4, 0)
+            let hr = 3.6 * k
+            body.appendOval(in: NSRect(x: hole.x - hr, y: hole.y - hr, width: hr * 2, height: hr * 2))
+            body.windingRule = .evenOdd
+            tint.setFill()
+            body.fill()
+
             if running {
-                NSColor(srgbRed: 1, green: 0.384, blue: 0.2, alpha: 1).setFill()
-                NSBezierPath(ovalIn: NSRect(x: 13, y: 13, width: 4, height: 4)).fill()
+                NSColor(srgbRed: 0.851, green: 0.110, blue: 0.255, alpha: 1).setFill()
+                NSBezierPath(ovalIn: NSRect(x: 14.45, y: 1.55, width: 2.7, height: 2.7)).fill()
             }
             return true
         }

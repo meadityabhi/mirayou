@@ -9,6 +9,10 @@ import Testing
     #expect(StatusIcon.image(running: activity.isActive).isTemplate)
 }
 
+@Test func activeMenuBarIconKeepsItsRubyDot() {
+    #expect(!StatusIcon.image(running: true).isTemplate)
+}
+
 @Test(arguments: [BuddyState.idle, .listening])
 func openMicShowsListeningEvenBeforeBrainUpdatesLabel(label: BuddyState) {
     let activity = MenuBarActivity(label: label, microphoneOpen: true)
